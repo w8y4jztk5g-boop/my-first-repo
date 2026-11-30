@@ -1,0 +1,13 @@
+name: Auto Bot Test
+
+on:
+  schedule:
+    - cron: '0 23 * * *'
+  workflow_dispatch:
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test Run
+        run: echo "自動実行が成功しました！"
