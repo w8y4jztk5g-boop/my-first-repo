@@ -1,30 +1,41 @@
 import os
 import json
+import time
 import urllib.request
+import urllib.error
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 
 API_KEY = os.environ["GEMINI_API_KEY"].strip()
-MODEL = "gemini-3.8-flash"
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 
-def call_gemini(system_role, user_prompt):
+def call_gemini(system_role, user_prompt, retries=4):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
     payload = {
         "system_instruction": {"parts": [{"text": system_role}]},
         "contents": [{"parts": [{"text": user_prompt}]}],
         "generationConfig": {"temperature": 0.7}
     }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "x-goog-api-key": API_KEY
-        }
-    )
-    with urllib.request.urlopen(req, timeout=120) as res:
-        data = json.loads(res.read().decode("utf-8"))
-        return data["candidates"][0]["content"]["parts"][0]["text"]
+    for attempt in range(retries):
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": API_KEY
+            }
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=120) as res:
+                data = json.loads(res.read().decode("utf-8"))
+                return data["candidates"][0]["content"]["parts"][0]["text"]
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503, 504) and attempt < retries - 1:
+                wait_sec = 5 * (attempt + 1)
+                print(f"HTTP {e.code} received. Retrying in {wait_sec}s...")
+                time.sleep(wait_sec)
+                continue
+            raise
 
 def fetch_note_trends():
     urls = [
