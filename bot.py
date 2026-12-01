@@ -4,11 +4,11 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 
-API_KEY = os.environ["GEMINI_API_KEY"]
+API_KEY = os.environ["GEMINI_API_KEY"].strip()
 MODEL = "gemini-2.5-flash"
 
 def call_gemini(system_role, user_prompt):
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={API_KEY}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
     payload = {
         "system_instruction": {"parts": [{"text": system_role}]},
         "contents": [{"parts": [{"text": user_prompt}]}],
@@ -17,7 +17,10 @@ def call_gemini(system_role, user_prompt):
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"}
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": API_KEY
+        }
     )
     with urllib.request.urlopen(req, timeout=120) as res:
         data = json.loads(res.read().decode("utf-8"))
