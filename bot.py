@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 
 API_KEY = os.environ["GEMINI_API_KEY"].strip()
-MODEL = "gemini-2.5-flash"
+MODEL = "gemini-3.8-flash"
 
 def call_gemini(system_role, user_prompt):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
