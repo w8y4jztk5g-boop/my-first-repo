@@ -1,13 +1,34 @@
-name: Auto Bot Test
+name: AI Team Note Generator
 
 on:
   schedule:
     - cron: '0 23 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  run-bot:
+  generate-note:
     runs-on: ubuntu-latest
     steps:
-      - name: Test Run
-        run: echo "自動実行が成功しました！"
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run 4-Stage AI Team
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python bot.py
+
+      - name: Save generated article to GitHub
+        run: |
+          git config user.name "AI Team Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add articles/
+          git commit -m "Add daily generated note article" || exit 0
+          git push
