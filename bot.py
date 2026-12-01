@@ -127,6 +127,14 @@ def main():
 - 最後に、このnoteへ誘導するためのX（旧Twitter）投稿文を3パターン作成すること。""",
         f"【初稿】\n{draft}\n\n【悲観的レビュー（改善指示）】\n{critique}\n\n上記を踏まえて最終版の記事とX告知文3本を出力してください。"
     )
+    time.sleep(2)
+
+    # 5. 見出し画像用プロンプト作成（画像生成は行わずプロンプトのみ出力）
+    print("--- Stage 5: Image Prompt ---")
+    image_prompt = call_gemini(
+        "あなたはnote記事の見出し画像デザイナーです。記事の内容に合う横長（16:9 / 1280x670px想定）の見出し画像を作るためのプロンプトを出力してください。画像生成AIにそのまま貼り付けやすい英語プロンプトと、意図がわかる短い日本語補足の両方を提示してください。",
+        f"以下の最終記事の内容に合う見出し画像プロンプトを作成してください。\n\n{final_article[:2500]}"
+    )
 
     jst = timezone(timedelta(hours=+9))
     today = datetime.now(jst).strftime("%Y-%m-%d_%H%M")
@@ -147,6 +155,11 @@ def main():
 
 ## 3. 最終仕上げ記事（noteコピペ用＋X告知文）
 {final_article}
+
+---
+
+## 4. 見出し画像生成用プロンプト（手動生成用）
+{image_prompt}
 """
     with open(filepath, "w", encoding="utf-8") as f:
         f.write(output)
